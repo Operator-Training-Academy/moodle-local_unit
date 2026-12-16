@@ -14,8 +14,8 @@ class importer {
 
     /** @var string[] CSV files bundled in this plugin root. */
     private const DEFAULT_FILES = [
-        'LAU_PR_ORGS327WDARFF13.csv',
-        'LAU_PR_ORGS327ARNGARNG13.csv',
+        'LAU_PR_ORGS328WDARFF14.csv',
+        'LAU_PR_ORGS327ARNGARNG14.csv',
     ];
 
     /**
@@ -24,7 +24,7 @@ class importer {
      * @return array Import stats keyed by source filename.
      */
     public static function import_default_files(): array {
-        global $CFG;
+        global $CFG, $DB;
 
         $plugindir = $CFG->dirroot . '/local/unit';
         $stats = [];
@@ -32,10 +32,21 @@ class importer {
         foreach (self::DEFAULT_FILES as $filename) {
             $path = $plugindir . '/' . $filename;
             if (!is_readable($path)) {
-                continue;
+                throw new \moodle_exception('cannotreadfile', 'local_unit', '', $path);
             }
+        }
+
+        $transaction = $DB->start_delegated_transaction();
+
+        // The bundled files are a complete source snapshot, not incremental updates.
+        $DB->delete_records(self::TABLE);
+
+        foreach (self::DEFAULT_FILES as $filename) {
+            $path = $plugindir . '/' . $filename;
             $stats[$filename] = self::import_file($path, $filename);
         }
+
+        $transaction->allow_commit();
 
         return $stats;
     }

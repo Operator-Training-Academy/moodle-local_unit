@@ -92,5 +92,10 @@ function xmldb_local_unit_upgrade(int $oldversion): bool {
         upgrade_plugin_savepoint(true, 2026042604, 'local', 'unit');
     }
 
+    if ($oldversion < 2026121600) {
+        \local_unit\local\importer::import_default_files();
+        upgrade_plugin_savepoint(true, 2026121600, 'local', 'unit');
+    }
+
     return true;
 }

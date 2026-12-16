@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Refreshes the bundled WDARFF and ARNG UIC source data from the October 14, 2026 releases and removes retired UICs during the default import.
+
 ## 1.0.0-rc.2
 
 - Sync `department` from the final name in `NAMEPATH` and `institution` from the preceding name, rather than using `DRRSANAME`.

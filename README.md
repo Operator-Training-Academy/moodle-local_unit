@@ -1,6 +1,6 @@
 # Unit Profile Sync
 
-Release candidate: `1.0.0-rc.2`
+Release candidate: `1.0.0-rc.3`
 
 Moodle local plugin component: `local_unit`
 
@@ -33,7 +33,7 @@ The bundled CSV files are imported during installation and upgrade.
 
 ## Updating CSV Data
 
-The lookup table is refreshed from the CSV files by the importer. Records are matched by `UIC`, so an updated CSV row updates the existing table row instead of creating a duplicate.
+The default importer replaces the lookup table with the complete bundled CSV snapshot, so UICs no longer present in a source release are removed. When importing one CSV file directly, records are matched by `UIC`, so an updated row updates the existing table row instead of creating a duplicate.
 
 After pulling a new plugin version from GitHub:
 
@@ -51,7 +51,7 @@ php local/unit/cli/import.php
 
 Recommended update workflow for future CSV releases:
 
-- Replace `LAU_PR_ORGS327WDARFF13.csv` and/or `LAU_PR_ORGS327ARNGARNG13.csv`.
+- Convert and replace the bundled source files, retaining the source release names. The current files are `LAU_PR_ORGS328WDARFF14.csv` and `LAU_PR_ORGS327ARNGARNG14.csv`.
 - Bump `$plugin->version` in `version.php`.
 - Add an upgrade savepoint in `db/upgrade.php` that calls `\local_unit\local\importer::import_default_files();`.
 - Update this README if the CSV source, field mapping, or profile-field behavior changes.
@@ -62,7 +62,7 @@ Recommended update workflow for future CSV releases:
 Pushing a version tag creates a GitHub Release and attaches a Moodle-installable ZIP file:
 
 ```sh
-git tag v1.0.0-rc.2
+git tag v1.0.0-rc.3
 git push origin main --tags
 ```
 
