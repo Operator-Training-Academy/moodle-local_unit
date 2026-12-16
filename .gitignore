@@ -1,3 +1,4 @@
 .codex
 .~lock.*
 *.xlsx
+build/

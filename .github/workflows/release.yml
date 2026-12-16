@@ -32,7 +32,7 @@ jobs:
 
           unzip -l "${zipfile}"
 
-      - name: Create GitHub release
+      - name: Publish GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -41,12 +41,18 @@ jobs:
           zipfile="build/unit-${GITHUB_REF_NAME}.zip"
           flags=()
 
-          if [[ "${GITHUB_REF_NAME}" == *"-rc."* || "${GITHUB_REF_NAME}" == *"-beta."* || "${GITHUB_REF_NAME}" == *"-alpha."* ]]; then
+          if [[ "${GITHUB_REF_NAME}" =~ -(rc|beta|alpha)([.-]|[0-9]|$) ]]; then
             flags+=(--prerelease)
           fi
 
-          gh release create "${GITHUB_REF_NAME}" \
-            "${zipfile}#unit-${GITHUB_REF_NAME}.zip" \
-            --title "Unit Profile Sync ${GITHUB_REF_NAME}" \
-            --notes "Moodle local_unit release ${GITHUB_REF_NAME}. Install the attached ZIP through Moodle's plugin installer or extract it to local/unit." \
-            "${flags[@]}"
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" \
+              "${zipfile}#unit-${GITHUB_REF_NAME}.zip" \
+              --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" \
+              "${zipfile}#unit-${GITHUB_REF_NAME}.zip" \
+              --title "Unit Profile Sync ${GITHUB_REF_NAME}" \
+              --notes "Moodle local_unit release ${GITHUB_REF_NAME}. Install the attached ZIP through Moodle's plugin installer or extract it to local/unit." \
+              "${flags[@]}"
+          fi
